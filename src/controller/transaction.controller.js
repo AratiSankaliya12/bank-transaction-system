@@ -123,10 +123,6 @@ async function createTransaction(req, res) {
         type: "debit",
     }], { session })
 
-    await (() => {
-        return new Promise ((resolve) => setTimeout(resolve, 15 * 1000));
-    })()
-
     const creditLedgerEntry = await ledgerModel.create([{
         account: toUserAccount._id,
         amount: amount,
