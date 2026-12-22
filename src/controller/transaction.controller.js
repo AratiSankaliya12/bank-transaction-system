@@ -31,13 +31,23 @@ async function createTransaction(req, res) {
         })
     }
 
-    const fromUserAccount = await accountModel.findOne({ _id: fromAccount })
+    // Ownership check: the sender account must belong to the logged-in user.
+    // Without `user: req.user._id`, anyone with a valid token could move money
+    // out of any account whose ID they know.
+    // We return 404 (not 403) so we don't reveal that someone else's account exists.
+    const fromUserAccount = await accountModel.findOne({ _id: fromAccount, user: req.user._id })
+
+    if (!fromUserAccount) {
+        return res.status(404).json({
+            message: "Sender account not found"
+        })
+    }
 
     const toUserAccount = await accountModel.findOne({ _id: toAccount })
 
-    if (!fromUserAccount || !toUserAccount) {
+    if (!toUserAccount) {
         return res.status(404).json({
-            message: "One or both accounts not found"
+            message: "Receiver account not found"
         })
     }
 
